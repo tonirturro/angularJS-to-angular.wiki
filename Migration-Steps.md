@@ -66,3 +66,175 @@ Include the following modules at the begin of your webpack bundle.
     }
 ```
 
+# Step 2 - Isolate state services from services using visual components
+
+We will start the migration from the services that communicate with the backend using HTTP or IPC (Electron). Services related with Routes or Modal view will be migrated in another step.
+
+# Step 3 - Migrate the services
+
+## Migrate the service
+
+### Convert classes used in .services declaration into Angular injectables.
+
+Before:
+
+```javascript
+    export class MyService {
+        ...
+    }
+```
+
+After:
+
+```javascript
+    @Injectable()
+    export class MyService {
+        ...
+    }
+```
+
+### Move the service declaration from the AngularJS module to the Angular one and make it visible to AngularJS.
+
+Before:
+
+```javascript
+    angular.module("myNg1Module")
+        ...
+        .service("serviceName", MyService)
+        ...
+```
+
+After:
+
+```javascript
+    @NgModule({
+        ...
+        providers: [ 
+            ...
+            DataService,
+            ...
+        ]
+        ...
+    })
+    export class MyServiceModule {
+    }
+
+    @NgModule({
+        ...
+        imports: [
+            ...
+            MyServiceModule
+            ...
+        ]
+        ...
+    })
+    export class AppModule {
+        ...
+        ...
+        public ngDoBootstrap() {
+            // Downgrades
+            angular.module(moduleJs)
+                .factory("serviceName", downgradeInjectable(MyService));
+
+            this.upgrade.bootstrap(document.body, [moduleJs], { strictDi: true };
+        }
+    }
+```
+
+## Enable Angular Testing
+
+### Set the stack trace limit to infinite
+```javascript
+    Error.stackTraceLimit = Infinity;
+```
+### Add the needed test dependencies to to test bundle
+
+    * core-js/es7/reflect
+    * zone.js/dist/zone
+    * zone.js/dist/long-stack-trace-zone
+    * zone.js/dist/proxy
+    * zone.js/dist/sync-test
+    * zone.js/dist/jasmine-patch
+    * zone.js/dist/async-test
+    * zone.js/dist/fake-async-test
+
+### Boot Angular test environment after the test are loaded
+
+```javascript
+    var testing = require('@angular/core/testing');
+    var browser = require('@angular/platform-browser-dynamic/testing');
+
+    testing.TestBed
+        .initTestEnvironment(
+            browser.BrowserDynamicTestingModule,
+            browser.platformBrowserDynamicTesting());
+```
+
+## Migrate the test
+
+### Adapt dependency injection
+
+Before:
+```javascript
+        beforeEach(angular.mock.module("myServiceModule"));
+
+        ...
+
+        beforeEach(inject((
+                ....
+                serviceName: MyService,
+                ...) => {
+                }));
+```
+
+After:
+```javascript
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [
+                 ...
+                 MyServiceModule
+                 ...
+            ]
+        });
+    });
+
+    beforeEach(inject(
+        [
+            ...
+            MyService, 
+            ...
+        ], (
+            ...
+            myModule: MyService,
+            ...) => {
+        }
+    ));
+```
+
+### Use the Angular testing tools to mock Http calls
+
+* [Http calls mock](https://angular.io/api/common/http/testing/HttpTestingController)
+
+### Inject the migrated service at the AngularJS components using it
+
+Before:
+```javascript
+    beforeEach(angular.mock.module("myComponentsModule"));
+```
+After:
+```javascript
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [ MyServiceModule ]
+        });
+    });
+
+    beforeEach(angular.mock.module("myComponentsModule", 
+        ($provide: IProvideService) => {
+            $provide.value("serviceName", TestBed.get(MyService));
+        }));
+```
+
+
+
