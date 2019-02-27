@@ -236,5 +236,106 @@ After:
         }));
 ```
 
+# Step 4 - Decouple modals from routes
 
+The usage visual states states to open a modal dialog limits how a dialog is displayed on top of other unless it is a defined substate.
+By using a service to allow registered components to be displayed as a push (display on top) and closed using a pop (close the last opened dialog) we can have more flexibility on modal dialog displayed.
+This change make easier the migration to Angular because simplifies the Angular router module. Now we can migrate just the view routes as visual states and the modals can be migrated in another different step.
 
+# Step 5 - Add extra user interface and localization
+
+To make more realistic the migration we will add some extra user interface functionality
+
+## Toolips
+
+They will be based on the angular-ui-bootstrap tooltip directives:
+
+```html
+            <button type="button" class="btn btn-primary"
+                uib-tooltip="{{ toolBarController.addDeviceTooltip }}" tooltip-placement="bottom"
+                ng-click="toolBarController.addDevice()">Add New Device</button>
+```
+
+## Localization
+
+It will be based on the angular angular-gettex module using .json files obtained from .po files using gulp-angular-gettext at the build task: 
+
+```html
+            <button type="button" class="btn btn-primary"
+                uib-tooltip="{{ toolBarController.addDeviceTooltip | translate }}" tooltip-placement="bottom"
+                ng-click="toolBarController.addDevice()" translate>STR_Add_New_Device</button>
+```
+
+# Step 6 - First working Angular component in AngularJS context
+
+Now we will display a modal dialog using an Angular component downgraded to AngularJS.
+
+## Step 6.1 Create a new Angular ComponentsModule at the separated Nq-Components folder
+
+We will move the converted components to this module and we will delete them from the AngularJS Components one.
+This module will be declared at the main Angular module.
+
+```javascript
+@NgModule({
+    imports: [
+        BrowserModule,
+        UpgradeModule,
+        ComponentsModule
+    ]
+})
+export class AppModule {
+    ...
+}
+```
+
+## Step 6.2 Migrate the first component.
+
+This first component won't have yet localization.
+As far as we cannot use the AngularJS template cache by now we will put inline the template and the local styles:
+
+```javascript
+@Component({
+    selector: "confirmation-dialog",
+    styles: [ ".centered-header { display: flex;  width: 100%; justify-content: center; }" ],
+    template: require("./confirmation-dialog.template.htm")
+})
+export class ConfirmationDialogComponent {
+    ...
+}
+```
+
+## Step 6.3 Make visible this component at AngularJS
+
+Downgrade it using the Angular upgrade module:
+
+```javascript
+      angular.module(moduleJs)
+        .factory("dataService", downgradeInjectable(DataService))
+        .directive(
+          getModal(EModals.Confimation),
+          downgradeComponent({ component: ConfirmationDialogComponent }) as angular.IDirectiveFactory);
+```
+
+## Step 6.4 Adapt the angular-ui-bootstrap to use an Angular downgraded component.
+
+When downgraded to AngularJS an Angular component keeps the attributes notation to tell if a param is input "[param]" or output "(param)".
+
+So if our component was called from AngularJS before the migration as :
+
+```html
+    <confirmation-dialog 
+        close="$close($value)"
+        dismiss="$dismiss($value)"
+        modal-instance="$uibModalInstance"
+        resolve="$resolve"><confirmation-dialog>
+```
+
+After the migration we will call it as :
+
+```html
+    <confirmation-dialog 
+        (close)="$close($value)"
+        (dismiss)="$dismiss($value)"
+        [modal-instance] ="$uibModalInstance"
+        [resolve]="$resolve"><confirmation-dialog>
+```
