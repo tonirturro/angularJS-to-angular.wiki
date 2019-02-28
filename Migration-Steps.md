@@ -366,3 +366,50 @@ ngx-translate allows to define a custom strings loader, the target format will b
 but the source target is up to the one you can get a parser (xlf, po, json  ...)
 
 During the migration we will provide a custom loader to support json files obtained from po files using gettext.
+
+# Step 8 - Adapt build to Angular components.
+
+In Angular we will not preload the html templates at the template cache. Will will include them online by preprocessing the angular component ts files using the angular2-template-loader filter for webpack.
+This filter will no work for the AngularJS template url's so we need to name the Angular component ts files as *.component.ng2.ts files in order to apply the template loader filter to these files only.
+
+```javascript
+            {
+                test: /\.component.ng2.ts$/,
+                use: [{
+                    loader: 'ts-loader',
+                    options: {
+                        transpileOnly: true,
+                        experimentalWatchApi: true
+                    }
+                }, 'angular2-template-loader']
+            },
+            {
+                test: /\.ts$/,
+                exclude:  /\.component.ng2.ts$/,
+                use: [{
+                    loader: 'ts-loader',
+                    options: {
+                        transpileOnly: true,
+                        experimentalWatchApi: true
+                    }
+                }]
+            }
+```
+
+The style css files for Angular components will be loaded as raw strings so we will need to name it as *.component.css in order to process them diferently from the global styles files.
+
+```javascript
+           {
+                test: /\.css$/,
+                exclude: /\.component.css$/,
+                use: [
+                    'style-loader',
+                    'css-loader'
+                ]
+            },
+            {
+                test: /\.component.css$/,
+                use: ['raw-loader']
+            }
+```
+
