@@ -339,3 +339,30 @@ After the migration we will call it as :
         [modal-instance] ="$uibModalInstance"
         [resolve]="$resolve"><confirmation-dialog>
 ```
+# Step 7 - Adding localization to the Angular component.
+
+## The bad news...
+
+Angular internationization support : https://angular.io/guide/i18n forces to have a build different for each localization, so change the language involves to reload the application with a diferent bundle.
+
+## The good news...
+ngx-translate : http://www.ngx-translate.com/ provides a similar functionality than angular-gettext so migrate the translation in a template would be like this:
+
+### AngularJS
+
+```html
+    <button tooltip="{{ ctrl$.closeTooltip | translate }}" class="btn btn-primary" ng-click="ctrl$.onClose()" translate>STR_Yes</button>
+```
+
+### Angular
+
+```html
+    <button [tooltip]="{{ closeTooltip | translate }}" class="btn btn-primary" (click)="onClose()" [translate]>STR_Yes</button>
+```
+
+## Support for localized string format
+
+ngx-translate allows to define a custom strings loader, the target format will be : { [key: string]: string; }
+but the source target is up to the one you can get a parser (xlf, po, json  ...)
+
+During the migration we will provide a custom loader to support json files obtained from po files using gettext.
