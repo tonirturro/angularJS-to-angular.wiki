@@ -415,7 +415,7 @@ The style css files for Angular components will be loaded as raw strings so we w
 
 # Step 8 - Migrate components not depending on ui-lib.
 
-Now we can migrate the components that do not use any AngularJS directive, in this prototype it means do not using tooltips or modal manager.
+Now we can migrate the components that do not use any AngularJS directive, in this prototype it means not using tooltips or modal manager.
 
 ## To take into account
 
