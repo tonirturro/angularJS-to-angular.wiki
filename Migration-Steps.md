@@ -413,3 +413,56 @@ The style css files for Angular components will be loaded as raw strings so we w
             }
 ```
 
+# Step 8 - Migrate components not depending on ui-lib.
+
+Now we can migrate the components that do not use any AngularJS directive, in this prototype it means do not using tooltips or modal manager.
+
+## To take into account
+
+    * Include CommonModule and FormsModule to make available the main Angular directives.
+    * When using these migrated components as downgraded components from AngularJS use the Angular params notation:
+        * [input-param]
+        * (output-param)
+        * [(two-way-param)]
+
+## If using a downgraded component from the AngularJS ui router
+
+Wrap it into a component that translates the params from the AngularJS notation to the Angular one.
+
+### Route configuration before migration
+
+```javascript
+        const downgradedComponentState: IState = {
+            component: "foo",
+            name: "foo.route",
+            resolve: {
+                selectedId: [ "$transition$", ($transition$: ITransition) => $transition$.params().paramId]
+            },
+            url: "/fooUrl/{paramId}"
+        };
+```
+
+### Route configuration after migration
+
+```javascript
+        const downgradedComponentState: IState = {
+            component: "fooWrapper",
+            name: "foo.route",
+            resolve: {
+                selectedId: [ "$transition$", ($transition$: ITransition) => $transition$.params().paramId]
+            },
+            url: "/fooUrl/{paramId}"
+        };
+```
+
+### Wrapper definition
+
+```javascript
+    .component("fooWrapper", {
+        bindings: {
+            selectedId: "<"
+        },
+        template: `<foo [selected-id]="$ctrl.selectedId"></foo>`
+    } as IComponentOptions)
+```
+
