@@ -466,3 +466,17 @@ Wrap it into a component that translates the params from the AngularJS notation 
     } as IComponentOptions)
 ```
 
+# Step 10 - Migrate components depending on ui-lib.
+
+* We follow the migration strategy of migrating the deepest dependencies first and not let any Angular component depend on an upgraded AngularJS component or service.
+* In our example we have the myApp.components module depending on the ui-lib module but any component from the ComponentsModule cannot depend on any component, directive or service from ui-lib.
+* The toolbar, the page-grid depend on the uib-tooltip tooltip directive while the main-page depend on the modalManager service from ui-lib. We will migrate the main-page later and now we will focus on toolbar and page-grid.
+* To proceed to this migration we will need to have am Angular equivalent for the uib-tooltip directive for Angular, we will use ngbTooltip from the ng-bootstrap library. You can save a lot of work if you find the closest equivalent compatible with Angular for your needed component, directive of service to resolve your custom component, directive and services dependencies. If you can´t you have just to port these dependencies to Angular by yourself rather than upgrade and make them visible to any Angular code.
+* We will host the equivalent ui-lib code at the new UserInterfaceLibModule and we will import it at the ComponentsModule before we port toolbar and page-grid to this module.
+* While you are migrating the components you may have working an AngularJS and an Angular version of a component or directive relaying on global styles that may have visual conflicts. Keep in mind this if you observe any unspected change at the user interface when incorporation functionality at the Angular libraries and deleted the AngularJS one as soon at it is no longer needed.
+
+
+
+
+
+
