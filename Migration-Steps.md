@@ -634,7 +634,8 @@ export class ComponentsModule {
 * Remove from the unit test loader any reference to angular mocks.
 * Remove from package.json any reference to AngularJS libraries and dependencies.
 
-
+# Step 15 - Use the Angular CLI tool
+[Pending]
 
 
 
