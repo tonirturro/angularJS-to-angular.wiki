@@ -1,0 +1,5 @@
+* [Upgrade AngularJS [payment]](https://www.upgradingangularjs.com/)
+* [Pluralsight Migrating AngularJS to Angular course [payment]](https://www.pluralsight.com/courses/migrating-applications-angularjs-angular)
+* [Angular migration quick reference](https://angular.io/guide/ajs-quick-reference)
+* [Migration forum](https://github.com/angular/ngMigration-Forum/wiki)
+* [Migration assistant](https://github.com/ellamaolson/ngMigration-Assistant)
