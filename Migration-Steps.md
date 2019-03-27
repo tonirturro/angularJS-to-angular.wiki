@@ -469,11 +469,125 @@ Wrap it into a component that translates the params from the AngularJS notation 
 # Step 10 - Migrate components depending on ui-lib.
 
 * We follow the migration strategy of migrating the deepest dependencies first and not let any Angular component depend on an upgraded AngularJS component or service.
+
+![Migration Graph](https://github.com/tonirturro/angularJS-to-angular/wiki/images/dom.png)
+
 * In our example we have the myApp.components module depending on the ui-lib module but any component from the ComponentsModule cannot depend on any component, directive or service from ui-lib.
 * The toolbar, the page-grid depend on the uib-tooltip tooltip directive while the main-page depend on the modalManager service from ui-lib. We will migrate the main-page later and now we will focus on toolbar and page-grid.
-* To proceed to this migration we will need to have am Angular equivalent for the uib-tooltip directive for Angular, we will use ngbTooltip from the ng-bootstrap library. You can save a lot of work if you find the closest equivalent compatible with Angular for your needed component, directive of service to resolve your custom component, directive and services dependencies. If you can´t you have just to port these dependencies to Angular by yourself rather than upgrade and make them visible to any Angular code.
+* To proceed to this migration we will need to have an Angular equivalent for the uib-tooltip directive for Angular, we will use [ngbTooltip from the ng-bootstarp library](https://ng-bootstrap.github.io/#/components/tooltip/examples). You can save a lot of work if you find the closest equivalent compatible with Angular for your needed component, directive of service to resolve your custom component, directive and services dependencies. If you can´t you have just to port these dependencies to Angular by yourself rather than upgrade and make them visible to any Angular code.
 * We will host the equivalent ui-lib code at the new UserInterfaceLibModule and we will import it at the ComponentsModule before we port toolbar and page-grid to this module.
 * While you are migrating the components you may have working an AngularJS and an Angular version of a component or directive relaying on global styles that may have visual conflicts. Keep in mind this if you observe any unspected change at the user interface when incorporation functionality at the Angular libraries and deleted the AngularJS one as soon at it is no longer needed.
+
+# Step 11 - Use Ng-Ui-Lib from main component and remove UiLib
+
+* At this step the only remaining AngularJS component should be the root component and the routes view.
+* In this prototype we will migrate the modal management to Angular and we will use resulting downgraded service from the root component. We will base this code at the [ng-bootstrap modal](https://ng-bootstrap.github.io/#/components/modal/examples) service one.
+* With the change the modals will need to be registered from the Angular components module, as far as the Angular modules do not have the run method we will proceed to registration from the module constructor.
+* The new modal library has a little different way to define the contents of the modal so we will adapt the discriptioons accordingly.
+
+From:
+```javascript
+const modals: IModalDefinition[] = [
+    { name: EModals.Confimation, settings: { component: "confirmationDialog", size: "md", downgradedComponent: true }},
+    { name: EModals.Settings, settings: { component: "settingsDialog", downgradedComponent: true }},
+];
+```
+
+to
+
+```javascript
+const modals: IModalDefinition[] = [
+    { name: EModals.Confimation, description: { content: ConfirmationDialogComponent, settings: { size: "lg"}}},
+    { name: EModals.Settings, description: { content: SettingsDialogComponent, settings: { size: "sm"}}},
+];
+```
+
+The only remains from the UiLib module will be the global styles that will be merged later.
+
+# Step 11 - Manage routes from Angular version of ui-router
+
+* As we are using [ui-router](https://ui-router.github.io/) we will peek the corresponding Angular2+ version.
+* The new router must be configured at routes module
+
+```javascript
+    imports: [
+        UIRouterModule.forRoot({
+            states: STATES
+        })
+    ]
+```
+
+The routes will need a small refactoring and no component wrapper will be longer needed:
+
+From:
+
+```javascript
+        const deviceEditState: IState = {
+            component: "deviceEditWrapper",
+            name: "device",
+            resolve: {
+                selectedDeviceId: [ "$transition$", ($transition$: ITransition) => $transition$.params().deviceId]
+            },
+            url: "/device/{deviceId}"
+        };
+        const pagesEditState: IState = {
+            component: "pageGridWrapper",
+            name: "pages",
+            resolve: {
+                selectedDeviceId: [ "$transition$", ($transition$: ITransition) => $transition$.params().deviceId]
+            },
+            url: "/pages/{deviceId}"
+        };
+```
+
+to
+
+```javascript
+const deviceEditState: Ng2StateDeclaration = {
+    component: DeviceEditComponent,
+    name: "device",
+    resolve: [{
+        deps: [ Transition ],
+        resolveFn: (transition: Transition) => transition.params().deviceId,
+        token: "selectedDeviceId"
+    }],
+    url: "/device/:deviceId",
+};
+
+const pagesEditState: Ng2StateDeclaration = {
+    component: PageGridComponent,
+    name: "pages",
+    resolve: [{
+        deps: [ Transition ],
+        resolveFn: (transition: Transition) => transition.params().deviceId,
+        token: "selectedDeviceId"
+    }],
+    url: "/pages/:deviceId"
+};
+```
+Finally as far as the view directive and the routes services will be defined in Angular we will isolate them from AngularJS by encapsulating and downgrading them:
+
+```javascript
+@Injectable()
+export class StateWrapperService {
+    constructor(private stateService: StateService) {}
+
+    public go(stateName: string, stateParams?: any) {
+        this.stateService.go(stateName, stateParams);
+    }
+}
+```
+```javascript
+@Component({
+    selector: "view-wrapper",
+    template: `<ui-view></ui-view>`
+})
+
+export class ViewWrapperComponent {}
+```
+
+
+
 
 
 
