@@ -504,7 +504,7 @@ const modals: IModalDefinition[] = [
 
 The only remains from the UiLib module will be the global styles that will be merged later.
 
-# Step 11 - Manage routes from Angular version of ui-router
+# Step 12 - Manage routes from Angular version of ui-router
 
 * As we are using [ui-router](https://ui-router.github.io/) we will peek the corresponding Angular2+ version.
 * The new router must be configured at routes module
