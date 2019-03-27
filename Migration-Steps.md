@@ -625,6 +625,18 @@ export class ComponentsModule {
   ...
 }
 ```
+# Step 14 - Remove AngularJS references.
+
+* AngularJS is no longer needed so remove the AngularJS boot at the boot from the main module and remove the no longer needed references to the upgrade module.
+* Delete the empty AngularJS nodules.
+* Rename the Ng-XXXX modules, the Ng prefix won't be longer needed to distinguish between Angular and AngularJS.
+* Integrate the missing styles from the former AngularJS UiLib to the current Angular one. In this particular case incorporate the resources from Bootstrap 3 not available at the Bootstrap 4 styles used for tooltips and modals.
+* Remove from the unit test loader any reference to angular mocks.
+* Remove from package.json any reference to AngularJS libraries and dependencies.
+
+
+
+
 
 
 
