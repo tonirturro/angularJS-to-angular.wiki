@@ -3,3 +3,4 @@
 * [Angular migration quick reference](https://angular.io/guide/ajs-quick-reference)
 * [Migration forum](https://github.com/angular/ngMigration-Forum/wiki)
 * [Migration assistant](https://github.com/ellamaolson/ngMigration-Assistant)
+* [Migration approaches](https://blog.nrwl.io/two-approaches-to-upgrading-angular-apps-6350b33384e3)
