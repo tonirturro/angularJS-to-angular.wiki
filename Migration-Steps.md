@@ -585,7 +585,46 @@ export class StateWrapperService {
 
 export class ViewWrapperComponent {}
 ```
+# Step 13 - Migrate main component.
 
+* In this step we will move the main-page element to Angular so the AngularJS Component module will be empty.
+* With the migration the ui-view directive can be used directly at the template and the Angular state service can be injected directly at the component. So the state service and ui-view wrapper won't be longer needed.
+* No components or services will be downgraded to the AngularJS as far as there is no more AngularJS ui to be displayed.
+* As far as the main-page is the root component this must be declared at the bootstrap at the main module.
+
+```javascript
+@NgModule({
+    bootstrap: [ MainPageComponent ],
+     ...
+})
+export class AppModule {
+  ...
+}
+```
+
+* As far as we hare hosting the ui routes and the visual states from the main-page component, the ui-router module needs to be imported (but not configured) from the module hosting the main-page:
+
+```javascript
+@NgModule({
+    declarations: [
+        ...
+        MainPageComponent
+    ],
+    entryComponents: [
+        ...
+        MainPageComponent
+    ],
+    imports: [
+        ...
+        UIRouterModule.forChild(),
+        ...
+     ],
+     ...
+})
+export class ComponentsModule {
+  ...
+}
+```
 
 
 
