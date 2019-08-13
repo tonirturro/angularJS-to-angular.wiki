@@ -674,9 +674,9 @@ This involves to have the typescript 3.1.6 that is the supported on Angular CLI 
 
 ### Conditional compilation
 
-* The conditional compilation will not be supported so we wil have to provide alternative methods.
-* To know the current build environment we will devine an environment constant at src\frontend\environments\environment.ts
-* This file will contain the flags we need to determinate actions to take based on these flags.
+* The conditional compilation will not be supported so we will have to provide alternative methods.
+* To know the current build environment we will define an environment constant at src\frontend\environments\environment.ts
+* This file will contain the flags we need to determinate the actions to take based on these flags.
 
 ```javascript
 export const environment = {
@@ -697,7 +697,7 @@ if (!environment.test) {
 }
 ```
 
-This file will be replaced dynamically by the one the desired flags at each task if the workspace requiring it
+Every task may have this file replaced dynamically by the one with the desired flags if required.
 
 ```JSON
 "fileReplacements": [
@@ -784,7 +784,7 @@ The recommended settings for the current Angular CLI version used at this projec
     // And load the modules.
     contextApp.keys().map(contextApp);
 ```
-_Note that no polyfills are imported here, when using the Angular CLI polyfills are set in a configuration file that we will see later._
+_Note that no polyfills are imported here, when using the Angular CLI the polyfills to use are set at the workspace configuration._
 
 * Then the Karma.conf.js file requires and configures the needed plug-ins to perform the test from the Angular CLI
 
@@ -819,7 +819,7 @@ _Note that no polyfills are imported here, when using the Angular CLI polyfills 
     };
 ```
 
-* Then you will configure test task at the workspace :
+* Then you will configure the test task at the workspace :
 
 ```JSON
     {
@@ -884,7 +884,7 @@ _Note that no polyfills are imported here, when using the Angular CLI polyfills 
   }
 ```
 
-* Finally you will replace at the npm scripts the gulp task refering to front end test by "ng test":
+* Finally you will replace at the npm scripts the gulp task referring to the front end test by "ng test":
 
     * "test": "ng test --watch=false --codeCoverage=true && gulp test-backend",
     * "test:frontend": "ng test --watch=false",
@@ -894,7 +894,7 @@ _Note that no polyfills are imported here, when using the Angular CLI polyfills 
 
 ## Second step: migrate front end build
 
-The first step leveled the ground to migrate the build, now you will need to add the build task to your workspace coonfiguration.
+The first step leveled the ground to migrate the build, now you will need to add the build task to your workspace configuration.
 
 ```JSON
 {
@@ -1137,7 +1137,7 @@ module.exports =  {
     * "webpack-stream"
     * "webpackbar"
 
-From now on the aplication is an Angular application as it was generated with _ng new app-name_
+From now on, the application is an Angular application as it was generated with _ng new app-name_
 
 
 
