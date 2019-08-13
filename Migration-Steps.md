@@ -635,7 +635,523 @@ export class ComponentsModule {
 * Remove from package.json any reference to AngularJS libraries and dependencies.
 
 # Step 15 - Use the Angular CLI tool
-[Pending]
+
+## Basic Infrastructure
+
+You will need to add the AngularCLI support :
+
+* "@angular-devkit/build-angular": "0.13.2",
+* "@angular/cli": "7.1.4",
+* "@angular/compiler-cli": "7.1.0",
+
+This involves to have the typescript 3.1.6 that is the supported on Angular CLI for Angular 7
+
+* The Angular CLI task will be configured at the workspace configuration file, a file named angular.json created at the project root.
+* For more details see https://angular.io/guide/workspace-config
+* The basic setup we need for our project is:
+
+```JSON
+    {
+    "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+    "version": 1,
+    "newProjectRoot": "projects",
+    "projects": {
+        "frontend": {
+            "root": "",
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                  "styleext": "scss"
+                }
+            },
+            "architect": {
+            }
+        }
+    },
+    "defaultProject": "frontend"
+}
+```
+
+### Conditional compilation
+
+* The conditional compilation will not be supported so we wil have to provide alternative methods.
+* To know the current build environment we will devine an environment constant at src\frontend\environments\environment.ts
+* This file will contain the flags we need to determinate actions to take based on these flags.
+
+```javascript
+export const environment = {
+    production: false,
+    test: false
+};
+```
+
+```typescript
+import { environment } from "../../environments/environment";
+
+if (environment.production) {
+    enableProdMode();
+}
+
+if (!environment.test) {
+    console.error(msg);
+}
+```
+
+This file will be replaced dynamically by the one the desired flags at each task if the workspace requiring it
+
+```JSON
+"fileReplacements": [
+    {
+        "replace": "src/frontend/environments/environment.ts",
+        "with": "src/frontend/environments/environment.prod.ts"
+    }
+]
+```
+
+### Typescript configuration
+
+The recommended settings for the current Angular CLI version used at this project are :
+
+```JSON
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "sourceMap": true,
+    "declaration": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "typeRoots": [
+      "node_modules/@types"
+    ],
+    "lib": [
+      "es2018",
+      "dom"
+    ]
+  }
+}
+```
+
+* If you are considering to support old browsers not supporting ES6 you should consider using target": "es5". See https://www.w3schools.com/js/js_versions.asp for more details.
+* The global tsconfig configuration can be overrided for each compilation target.
+
+## First step: migrate the test
+
+* You will need the following dependencies
+
+    * "jasmine-core": "2.99.1",
+    * "jasmine-spec-reporter": "4.2.1",
+    * "karma-coverage-istanbul-reporter": "2.0.1",
+    * "karma-jasmine": "1.1.2",
+    * "karma-jasmine-html-reporter": "0.2.2",
+
+* And you will no longer need
+
+    * karma-sourcemap-loader
+    * karma-webpack
+
+* The test root must include the custom dependencies (jquery) as well as the zone-testing. 
+* Then it initializes the test environment and discovers the tests
+
+```javascript
+    declare const require: any;
+
+    // load jquery
+    // tslint:disable-next-line: no-var-requires
+    require("jquery");
+
+    // This file is required by karma.conf.js and loads recursively all the .spec and framework files
+
+    import "zone.js/dist/zone-testing";
+
+    import { getTestBed } from "@angular/core/testing";
+    import {
+        BrowserDynamicTestingModule,
+        platformBrowserDynamicTesting
+    } from "@angular/platform-browser-dynamic/testing";
+
+    // First, initialize the Angular testing environment.
+    getTestBed().initTestEnvironment(
+        BrowserDynamicTestingModule,
+        platformBrowserDynamicTesting()
+    );
+
+    // Then we find all the tests.
+    const contextApp = require.context("../src/frontend/App", true, /\.spec.ts$/);
+    // And load the modules.
+    contextApp.keys().map(contextApp);
+```
+_Note that no polyfills are imported here, when using the Angular CLI polyfills are set in a configuration file that we will see later._
+
+* Then the Karma.conf.js file requires and configures the needed plug-ins to perform the test from the Angular CLI
+
+```javascript
+    module.exports = function (config) {
+        config.set({
+        basePath: '',
+        frameworks: ['jasmine', '@angular-devkit/build-angular'],
+        plugins: [
+            require('karma-jasmine'),
+            require('karma-chrome-launcher'),
+            require('karma-jasmine-html-reporter'),
+            require('karma-coverage-istanbul-reporter'),
+            require('@angular-devkit/build-angular/plugins/karma')
+        ],
+        client: {
+            clearContext: false // leave Jasmine Spec Runner output visible in browser
+        },
+        coverageIstanbulReporter: {
+            dir: require('path').join(__dirname, '../coverage'),
+            reports: ['html', 'lcovonly', 'text-summary'],
+            fixWebpackSourcePaths: true
+        },
+        reporters: ['progress', 'kjhtml'],
+        port: 9876,
+        colors: true,
+        logLevel: config.LOG_INFO,
+        autoWatch: true,
+        browsers: ['Chrome'],
+        singleRun: false
+        });
+    };
+```
+
+* Then you will configure test task at the workspace :
+
+```JSON
+    {
+    "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+    "version": 1,
+    "newProjectRoot": "projects",
+    "projects": {
+        "frontend": {
+            "root": "",
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                  "styleext": "scss"
+                }
+            },
+            "architect": {
+                "test": {
+                    "builder": "@angular-devkit/build-angular:karma",
+                    "options": {
+                      "fileReplacements": [
+                         {
+                            "replace": "src/frontend/environments/environment.ts",
+                            "with": "src/frontend/environments/environment.test.ts"
+                         }
+                       ],
+                      "main": "test/unitFrontend.ts",
+                      "polyfills": "src/frontend/App/polyfills.ts",
+                      "tsConfig": "test/tsconfig.spec.json",
+                      "karmaConfig": "test/karma.conf.js",
+                      "styles": [],
+                      "scripts": [],
+                      "assets": []  
+                    }                
+                }
+            }
+        }
+    },
+    "defaultProject": "frontend"
+}
+```
+
+* The global ts configuration will be overrided with test/tsconfig.spec.json to include the needed files and types.
+```JSON
+{
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+      "outDir": "../out-tsc/spec",
+      "types": [
+        "jasmine",
+        "node"
+      ]
+    },
+    "files": [
+      "matcher-types.d.ts",
+      "unitFrontend.ts",
+      "../src/frontend/App/polyfills.ts"
+    ],
+    "include": [
+      "../src/frontend/App/**/*.spec.ts",
+      "../src/frontend/App/**/*.d.ts"
+    ]
+  }
+```
+
+* Finally you will replace at the npm scripts the gulp task refering to front end test by "ng test":
+
+    * "test": "ng test --watch=false --codeCoverage=true && gulp test-backend",
+    * "test:frontend": "ng test --watch=false",
+    * "test:frontend:watch": "ng test",
+
+* And you will no longer need the webpack\webpack.config.test.js file
+
+## Second step: migrate front end build
+
+The first step leveled the ground to migrate the build, now you will need to add the build task to your workspace coonfiguration.
+
+```JSON
+{
+    "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+    "version": 1,
+    "newProjectRoot": "projects",
+    "projects": {
+        "frontend": {
+            "root": "",
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                  "styleext": "scss"
+                }
+            },
+            "architect": {
+                "build": {
+                    "builder": "@angular-devkit/build-angular:browser",
+                    "options": {
+                        "outputPath": "dist",
+                        "index": "src/frontend/index.htm",
+                        "main": "src/frontend/App/Boot.ts",
+                        "polyfills": "src/frontend/App/polyfills.ts",
+                        "tsConfig": "src/frontend/tsconfig.app.json",
+                        "assets": [
+                            { "glob": "backend.js", "input": "backend-build", "output": "/"},
+                            { "glob": "package.json", "input": "src/electron-launch", "output": "/"},
+                            "src/favicon.ico"
+                        ],
+                        "styles": [
+                            "src/frontend/App/UiLib/styles/bootstrap.scss",
+                            "src/frontend/App/app.styles.css"
+                        ]
+                    },
+                    "configurations": {
+                        "production": {
+                            "fileReplacements": [
+                                {
+                                  "replace": "src/frontend/environments/environment.ts",
+                                  "with": "src/frontend/environments/environment.prod.ts"
+                                }
+                              ],
+                              "optimization": true,
+                              "outputHashing": "all",
+                              "sourceMap": false,
+                              "extractCss": true,
+                              "namedChunks": false,
+                              "aot": true,
+                              "extractLicenses": true,
+                              "vendorChunk": false,
+                              "buildOptimizer": true,
+                              "budgets": [
+                                {
+                                  "type": "initial",
+                                  "maximumWarning": "2mb",
+                                  "maximumError": "5mb"
+                                }
+                              ]
+                        }
+                    }
+                },
+                "test": {
+
+                    ...
+
+                }
+            }
+        }
+    },
+    "defaultProject": "frontend"
+}
+```
+
+The global ts configuration will be overrided to exclude the unit test scripts 
+
+```JSON
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../out-tsc/app",
+    "types": []
+  },
+  "exclude": [
+    "**/*.spec.ts"
+  ]
+}
+```
+
+* The task will include the references for the code and styles that will be part of the bundles to be included at the main htm page to load the application.
+* The production build will include the desired optimizations as well as the maximum bundle size desired.
+* The assets not created by this build but that must be copied to the build destination folder will be defined as assets at the assets option from the build task.
+
+### The index.htm file
+
+It must not contain any script just the header and the boot component, everything else will be added by the build task.
+
+### The Boot.ts file
+
+It will not longer include the polyfills and the global styles, these will be dynamically during the build process as described at the project workspace task for build.
+
+### Build integration in Gulp task
+
+* The build command will "ng build" and it will replace the webpack bulild using the webpack-stream lib
+* The ng command is a script.To launch it from a Glup task as well as to coordinate with its outputs and exits codes it will be needed to encapsulate it in a launcher.
+
+```javascript
+const { spawn } = require('child_process');
+
+class BuildLauncher {
+    constructor(isBackend, isProd) {
+        this.params = [ 'node_modules/@angular/cli/bin/ng' ];
+
+        if (isBackend) {
+            this.params.push('run');
+            this.params.push('backend:build');
+        } else {
+            this.params.push('build');
+        }
+
+        if (isProd) {
+            this.params.push('--prod=true');
+        }
+    }
+
+    run(cb) {
+        const buildSpawn = spawn('node', this.params, { stdio: ['inherit', 'inherit', 'inherit'] });
+
+        buildSpawn.on("close", (code) => {
+            cb(code);
+        });
+    }
+
+    watch(cb) {
+        this.params.push('--watch=true');
+        this.params.push('--deleteOutputPath=false')
+
+        this.run(cb);
+    }
+
+}
+
+exports.BuildLauncher = BuildLauncher;
+```
+
+Sou you only need to build it with the desired options and tun the desired build mode (single shot or watch).
+
+* Webpack config files no longer needed
+
+    * webpack\webpack.config.dev.js
+    * webpack\webpack.config.prod.js
+
+
+## Next step: migrate back end build
+
+* The electron backend build could be considered a node server build but with the electron-main configuration.
+* So we will use a wrapper to configure the webpack used internally by the Anglular CLI by adding the following dependency to the package.json file:
+
+    * "@angular-builders/custom-webpack": "7.5.2",
+    
+* With this we can configure the build backend task at the project workspace:
+
+```JSON
+{
+    "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+    "version": 1,
+    "newProjectRoot": "projects",
+    "projects": {
+        "frontend": {
+
+            ...
+
+        },
+        "backend": {
+          "root": "",
+          "projectType": "library",
+          "architect": {
+            "build": {
+              "builder": "@angular-builders/custom-webpack:server",
+              "options": {
+                "customWebpackConfig": {
+                  "path": "webpack/webpack.config.backend.js"
+                },
+                "outputPath": "backend-build",
+                "main": "src/backend/main.ts",
+                "tsConfig": "src/backend/tsconfig.srv.json"
+              }
+            }
+          }
+        }
+    },
+    "defaultProject": "frontend"
+}
+```
+
+* The global ts configuration will be overrided to ignore the test scripts
+```JSON
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../out-tsc/srv",
+    "types": []
+  },
+  "exclude": [
+    "**/*.test.ts"
+  ]
+}
+```
+
+* The custom webpack configuration will tell that the resulting bundle is intended to roon as an electron main process
+
+```javascript
+module.exports =  {
+    output: {
+        filename: 'backend.js' 
+    },
+    target: 'electron-main',
+    mode: 'development',
+    devtool: 'inline-source-map'
+}
+```
+* The webpack\webpack.config.base.js will no be longer needed.
+* Of course you can set a custom config for a production build.
+
+## The end game: remove the no longer needed dependencies.
+
+* Webpack is included at the Angular build so you don't need the explicit dependencies
+
+    * "file-loader"
+    * "html-loader"
+    * "node-sass"
+    * "null-loader"
+    * "raw-loader"
+    * "style-loader"
+    * "traceur"
+    * "ts-loader"
+    * "webpack"
+    * "webpack-cli"
+    * "webpack-filter-warnings-plugin"
+    * "webpack-merge"
+    * "webpack-stream"
+    * "webpackbar"
+
+From now on the aplication is an Angular application as it was generated with _ng new app-name_
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
