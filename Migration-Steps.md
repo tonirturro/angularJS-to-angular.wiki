@@ -238,7 +238,7 @@ After:
 
 # Step 4 - Decouple modals from routes
 
-The usage visual of states to open a modal dialog limits how a dialog is displayed on top of other unless it is a defined sub-state.
+The usage of visual states to open a modal dialog limits how a dialog is displayed on top of other unless it is a defined sub-state.
 By using a service allowing registered components to be displayed as a push (display on top) and closed using a pop (close the last opened dialog) we can have more flexibility on the modal dialog displayed.
 This change make easier the migration to Angular because simplifies the Angular router module. Now we can migrate just the view routes as visual states and the modals can be migrated in another different step.
 
