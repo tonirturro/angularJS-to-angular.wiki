@@ -15,7 +15,7 @@
         angular.bootstrap(document.body, ['myApp']);
     });
 ```
-* Unit tests and application are bundled together into a bundle before to be loaded by karma.
+* Unit tests and application are bundled together before being loaded by karma.
 
 ## Recommendations
 
@@ -25,7 +25,7 @@ Read this documentation before proceed :
 
 # Step 1 - Dual boot your application
 
-You will need to load the Angular framework and the boot the Angular main module then you will boot the AngularJS module using the Upgrade library.
+You will need to load the Angular framework and the boot the Angular main module, then you will boot the AngularJS module using the Upgrade library.
 
 ## Load angular before boot
 
@@ -147,7 +147,7 @@ After:
 ```javascript
     Error.stackTraceLimit = Infinity;
 ```
-### Add the needed test dependencies to to test bundle
+### Add the needed test dependencies to the test bundle
 
     * core-js/es7/reflect
     * zone.js/dist/zone
@@ -158,7 +158,7 @@ After:
     * zone.js/dist/async-test
     * zone.js/dist/fake-async-test
 
-### Boot Angular test environment after the test are loaded
+### Boot Angular test environment after the tests are loaded
 
 ```javascript
     var testing = require('@angular/core/testing');
@@ -170,7 +170,7 @@ After:
             browser.platformBrowserDynamicTesting());
 ```
 
-## Migrate the test
+## Migrate the tests
 
 ### Adapt dependency injection
 
@@ -238,8 +238,8 @@ After:
 
 # Step 4 - Decouple modals from routes
 
-The usage visual states states to open a modal dialog limits how a dialog is displayed on top of other unless it is a defined substate.
-By using a service to allow registered components to be displayed as a push (display on top) and closed using a pop (close the last opened dialog) we can have more flexibility on modal dialog displayed.
+The usage visual of states to open a modal dialog limits how a dialog is displayed on top of other unless it is a defined sub-state.
+By using a service allowing registered components to be displayed as a push (display on top) and closed using a pop (close the last opened dialog) we can have more flexibility on the modal dialog displayed.
 This change make easier the migration to Angular because simplifies the Angular router module. Now we can migrate just the view routes as visual states and the modals can be migrated in another different step.
 
 # Step 5 - Add extra user interface and localization
@@ -318,9 +318,9 @@ Downgrade it using the Angular upgrade module:
 
 ## Step 6.4 Adapt the angular-ui-bootstrap to use an Angular downgraded component.
 
-When downgraded to AngularJS an Angular component keeps the attributes notation to tell if a param is input "[param]" or output "(param)".
+When it has beend downgraded to AngularJS an Angular component keeps the attributes notation to tell if a param is input "[param]" or output "(param)".
 
-So if our component was called from AngularJS before the migration as :
+So, if our component was called from AngularJS before the migration as :
 
 ```html
     <confirmation-dialog 
@@ -343,7 +343,7 @@ After the migration we will call it as :
 
 ## The bad news...
 
-Angular internationization support : https://angular.io/guide/i18n forces to have a build different for each localization, so change the language involves to reload the application with a diferent bundle.
+Angular internationalization support : https://angular.io/guide/i18n forces to have a build different for each localization, so change the language involves to reload the application with a diferent bundle.
 
 ## The good news...
 ngx-translate : http://www.ngx-translate.com/ provides a similar functionality than angular-gettext so migrate the translation in a template would be like this:
@@ -369,7 +369,7 @@ During the migration we will provide a custom loader to support json files obtai
 
 # Step 8 - Adapt build to Angular components.
 
-In Angular we will not preload the html templates at the template cache. Will will include them online by preprocessing the angular component ts files using the angular2-template-loader filter for webpack.
+In Angular we will not preload the html templates at the template cache. We will include them online by preprocessing the Angular components ts files using the angular2-template-loader filter for webpack.
 This filter will no work for the AngularJS template url's so we need to name the Angular component ts files as *.component.ng2.ts files in order to apply the template loader filter to these files only.
 
 ```javascript
@@ -476,14 +476,14 @@ Wrap it into a component that translates the params from the AngularJS notation 
 * The toolbar, the page-grid depend on the uib-tooltip tooltip directive while the main-page depend on the modalManager service from ui-lib. We will migrate the main-page later and now we will focus on toolbar and page-grid.
 * To proceed to this migration we will need to have an Angular equivalent for the uib-tooltip directive for Angular, we will use [ngbTooltip from the ng-bootstarp library](https://ng-bootstrap.github.io/#/components/tooltip/examples). You can save a lot of work if you find the closest equivalent compatible with Angular for your needed component, directive of service to resolve your custom component, directive and services dependencies. If you can´t you have just to port these dependencies to Angular by yourself rather than upgrade and make them visible to any Angular code.
 * We will host the equivalent ui-lib code at the new UserInterfaceLibModule and we will import it at the ComponentsModule before we port toolbar and page-grid to this module.
-* While you are migrating the components you may have working an AngularJS and an Angular version of a component or directive relaying on global styles that may have visual conflicts. Keep in mind this if you observe any unspected change at the user interface when incorporation functionality at the Angular libraries and deleted the AngularJS one as soon at it is no longer needed.
+* While you are migrating the components you may have working an AngularJS and an Angular version of a component or directive relaying on global styles that may have visual conflicts. Keep in mind this if you observe any unexpected change at the user interface when incorporating functionality at the Angular libraries and deleting the AngularJS one as soon as it is no longer needed.
 
 # Step 11 - Use Ng-Ui-Lib from main component and remove UiLib
 
 * At this step the only remaining AngularJS component should be the root component and the routes view.
-* In this prototype we will migrate the modal management to Angular and we will use resulting downgraded service from the root component. We will base this code at the [ng-bootstrap modal](https://ng-bootstrap.github.io/#/components/modal/examples) service one.
-* With the change the modals will need to be registered from the Angular components module, as far as the Angular modules do not have the run method we will proceed to registration from the module constructor.
-* The new modal library has a little different way to define the contents of the modal so we will adapt the discriptioons accordingly.
+* In this prototype we will migrate the modal management to Angular and we will use the resulting downgraded service from the root component. We will base this code at the [ng-bootstrap modal](https://ng-bootstrap.github.io/#/components/modal/examples) service one.
+* With this change the modals will need to be registered from the Angular components module, as far as the Angular modules do not have the run method we will proceed to registration from the module constructor.
+* The new modal library has a little different way to define the contents of the modal so we will adapt the discriptions accordingly.
 
 From:
 ```javascript
@@ -590,7 +590,7 @@ export class ViewWrapperComponent {}
 * In this step we will move the main-page element to Angular so the AngularJS Component module will be empty.
 * With the migration the ui-view directive can be used directly at the template and the Angular state service can be injected directly at the component. So the state service and ui-view wrapper won't be longer needed.
 * No components or services will be downgraded to the AngularJS as far as there is no more AngularJS ui to be displayed.
-* As far as the main-page is the root component this must be declared at the bootstrap at the main module.
+* As far as the main-page is the root component it must be declared at the bootstrap of the main module.
 
 ```javascript
 @NgModule({
@@ -602,7 +602,7 @@ export class AppModule {
 }
 ```
 
-* As far as we hare hosting the ui routes and the visual states from the main-page component, the ui-router module needs to be imported (but not configured) from the module hosting the main-page:
+* As far as we are hosting the ui routes and the visual states from the main-page component, the ui-router module needs to be imported (but not configured) from the module hosting the main-page:
 
 ```javascript
 @NgModule({
@@ -644,9 +644,9 @@ You will need to add the AngularCLI support :
 * "@angular/cli": "7.1.4",
 * "@angular/compiler-cli": "7.1.0",
 
-This involves to have the typescript 3.1.6 that is the supported on Angular CLI for Angular 7
+This involves to have the typescript 3.1.6 that is the supported one on the Angular CLI for Angular 7
 
-* The Angular CLI task will be configured at the workspace configuration file, a file named angular.json created at the project root.
+* The Angular CLI task will be configured at the workspace configuration file, a file named angular.json will be created at the project root.
 * For more details see https://angular.io/guide/workspace-config
 * The basic setup we need for our project is:
 
@@ -997,7 +997,7 @@ It will not longer include the polyfills and the global styles, these will be dy
 
 ### Build integration in Gulp task
 
-* The build command will "ng build" and it will replace the webpack bulild using the webpack-stream lib
+* The build command will be "ng build" and it will replace the webpack build using the webpack-stream lib
 * The ng command is a script.To launch it from a Glup task as well as to coordinate with its outputs and exits codes it will be needed to encapsulate it in a launcher.
 
 ```javascript
@@ -1103,7 +1103,7 @@ Sou you only need to build it with the desired options and tun the desired build
 }
 ```
 
-* The custom webpack configuration will tell that the resulting bundle is intended to roon as an electron main process
+* The custom webpack configuration will tell that the resulting bundle is intended to run as an electron main process
 
 ```javascript
 module.exports =  {
