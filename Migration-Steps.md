@@ -37,13 +37,13 @@ Include the following modules at the begin of your webpack bundle.
     * core-js/client/shim
     * zone.js/dist/zone
 
-2 - Add the Angular libraries.
+2 - Add the Angular libraries (for the version used at the sample code).
 
     * @angular/platform-browser
     * @angular/platform-browser-dynamic
     * @angular/core
     * @angular/common
-    * @angular/http
+    * @angular/http -> Not needed if you are using Angular 8 or above
     * @angular/router
     * @angular/forms
 
